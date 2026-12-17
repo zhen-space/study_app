@@ -11,6 +11,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, screen, within, fireEvent } from '@testing-library/react';
 import { act } from 'react';
 import * as fx from './fixtures';
+import { addDays, today } from '../tt/helpers';
 
 vi.mock('../api', () => ({ api: vi.fn() }));
 const { api } = await import('../api');
@@ -190,11 +191,12 @@ describe('Plan 管理操作（全部走既有 /plans API）', () => {
     withPlan();
     await goPlans();
     await openEdit();
-    await type(screen.getByLabelText('目標日期'), '2026-12-31');
+    const targetDate = addDays(today(), 30);
+    await type(screen.getByLabelText('目標日期'), targetDate);
     await click(screen.getByRole('button', { name: '儲存' }));
     const patches = sent('PATCH', '/plans/12');
     expect(patches.length).toBe(1);
-    expect(patches[0][1].body).toEqual({ target_date: '2026-12-31' });
+    expect(patches[0][1].body).toEqual({ target_date: targetDate });
     noCrash();
   });
 
@@ -413,13 +415,14 @@ describe('新增任務到計畫（空白計畫的閉環）', () => {
     await click(screen.getByRole('button', { name: /新增第一個任務|新增任務/ }));
     await type(screen.getByLabelText('任務名稱'), '物理錯題訂正');
     await select(screen.getByLabelText('科目'), String(fx.lists[0].id));
-    await type(screen.getByLabelText('截止日'), '2026-12-01');
+    const deadline = addDays(today(), 14);
+    fireEvent.change(screen.getByLabelText('截止日'), { target: { value: deadline } });
     await click(screen.getByRole('button', { name: '新增' }));
     await screen.findByText('物理錯題訂正');
 
     const body = sent('POST', '/tasks')[0][1].body;
     expect(body.list_id).toBe(fx.lists[0].id);
-    expect(body.deadline_date).toBe('2026-12-01');
+    expect(body.deadline_date).toBe(deadline);
     expect(body.due_date).toBeUndefined();          // 不會偷偷幫它排日期
     // 有截止日不代表已經排進行事曆，所以還是落在「尚未安排」
     const group = [...main().querySelectorAll('.ui-section')]

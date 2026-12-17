@@ -18,7 +18,7 @@ const CHILD_KINDS = ['reading', 'example', 'example_problem'];
 const CHAPTER_KINDS = ['unit_exercise', 'past_exam'];
 const BOOK_TYPES = ['', '課本', '講義', '測驗卷', '參考書'];
 
-function SwipeRemove({ children, onRemove, busy }) {
+export function SwipeRemove({ children, onRemove, busy }) {
   const start = useRef(null);
   const [open, setOpen] = useState(false);
   return <div className="md-swipe" onTouchStart={e => {

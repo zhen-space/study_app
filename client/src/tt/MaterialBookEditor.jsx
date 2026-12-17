@@ -4,6 +4,7 @@ import {
   createNode, createContentItem, getBookTree, ITEM_LABEL, CHAPTER_LEVEL_KINDS,
 } from './material';
 import { Button } from './ui';
+import { SwipeRemove } from './MaterialDraftEditor';
 import {
   clearMaterialEditorFence, createMaterialEditorFence, loadMaterialEditorFence,
   saveMaterialEditorFence,
@@ -29,7 +30,7 @@ const CHILD_KINDS = ['reading', 'example', 'example_problem'];
 function ItemRow({ item, busy, onRename, onKind, onDelete }) {
   const kinds = CHAPTER_LEVEL_KINDS.includes(item.kind) ? CHAPTER_LEVEL_KINDS : CHILD_KINDS;
   return (
-    <div className="me-row me-row--item">
+    <SwipeRemove busy={busy} onRemove={onDelete}><div className="me-row me-row--item">
       <input value={item.title} disabled={busy} aria-label={`${item.title} 的名稱`}
         onChange={e => onRename(e.target.value)} />
       <select value={item.kind} disabled={busy} aria-label={`${item.title} 的內容種類`}
@@ -38,7 +39,7 @@ function ItemRow({ item, busy, onRename, onKind, onDelete }) {
       </select>
       <button type="button" className="me-x" disabled={busy}
         aria-label={`刪除 ${item.title}`} onClick={onDelete}>✕</button>
-    </div>
+    </div></SwipeRemove>
   );
 }
 
@@ -46,13 +47,13 @@ function ItemRow({ item, busy, onRename, onKind, onDelete }) {
 // React 會把底下的 input 整個重新掛載——打一個字焦點就掉一次，根本沒辦法改名。
 function NodeRow({ node, label, value, busy, onChange, onBlur, onDelete }) {
   return (
-    <div className="me-row">
+    <SwipeRemove busy={busy} onRemove={onDelete}><div className="me-row">
       <span className="me-tag">{label}</span>
       <input value={value} disabled={busy} aria-label={`${node.title} 的名稱`}
         onChange={e => onChange(e.target.value)} onBlur={onBlur} />
       <button type="button" className="me-x" disabled={busy}
         aria-label={`刪除 ${node.title}`} onClick={onDelete}>✕</button>
-    </div>
+    </div></SwipeRemove>
   );
 }
 
