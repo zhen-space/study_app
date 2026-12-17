@@ -79,6 +79,23 @@ describe('MaterialBookEditor mutation recovery', () => {
     expect(sessionStorage.getItem('tt-material-book-create-v1:7')).toBeNull();
   });
 
+  it('已儲存教材左滑只顯示刪除，按下後才刪除指定項目', async () => {
+    material.deleteContentItem.mockResolvedValueOnce({});
+    view({ tree: { nodes: [{ ...tree.nodes[0], content_items: [
+      { id: 21, kind: 'unit_exercise', title: '練習甲' },
+      { id: 22, kind: 'unit_exercise', title: '練習乙' },
+    ] }] } });
+
+    const row = screen.getByRole('textbox', { name: '練習乙 的名稱' }).closest('.md-swipe');
+    fireEvent.touchStart(row, { touches: [{ clientX: 220, clientY: 80 }] });
+    fireEvent.touchEnd(row, { changedTouches: [{ clientX: 130, clientY: 84 }] });
+    expect(material.deleteContentItem).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: '刪除', exact: true }));
+    await waitFor(() => expect(screen.queryByRole('textbox', { name: '練習乙 的名稱' })).not.toBeInTheDocument());
+    expect(material.deleteContentItem).toHaveBeenCalledExactlyOnceWith(22);
+    expect(screen.getByRole('textbox', { name: '練習甲 的名稱' })).toBeInTheDocument();
+  });
+
   it('reports a saved change when refresh fails and prevents duplicate retry', async () => {
     material.createNode.mockResolvedValue({ id: 11 });
     const onChanged = vi.fn().mockRejectedValue(new Error('refresh failed'));
